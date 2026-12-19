@@ -1,30 +1,32 @@
 {
-  "services": [
-    {
-      "name": "backend",
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "backend": {
       "root": "backend",
-      "build": {
-        "builder": "python"
-      },
-      "routes": [
+      "runtime": "python",
+      "entrypoint": "app/main.py"
+    },
+    "frontend": {
+      "root": "frontend",
+      "framework": "nextjs",
+      "bindings": [
         {
-          "src": "/api/(.*)",
-          "dest": "app/main.py"
+          "type": "service",
+          "service": "backend",
+          "format": "url",
+          "env": "BACKEND_URL"
         }
       ]
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/(.*)",
+      "destination": { "service": "backend" }
     },
     {
-      "name": "frontend",
-      "root": "frontend",
-      "build": {
-        "builder": "next"
-      },
-      "routes": [
-        {
-          "src": "/(.*)",
-          "dest": "/$1"
-        }
-      ]
+      "source": "/(.*)",
+      "destination": { "service": "frontend" }
     }
   ]
 }
